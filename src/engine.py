@@ -213,7 +213,15 @@ class TopologicalHolonEngine:
     def discover_and_promote(self, G: nx.DiGraph, domain_name: str) -> Dict[str, Any]:
         G_clean, pruned = self.filter_persistence(G)
         homology = self.compute_betti_numbers(G_clean)
-        cycles = list(nx.simple_cycles(G_clean))
+        raw_cycles = list(nx.simple_cycles(G_clean))
+        seen_node_sets = set()
+        cycles = []
+        for c in sorted(raw_cycles, key=len, reverse=True):
+            sig = frozenset(c)
+            if sig not in seen_node_sets:
+                seen_node_sets.add(sig)
+                cycles.append(c)
+                
         promoted = []
         rejected = []
 
